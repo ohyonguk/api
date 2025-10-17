@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vibepay.repository.payment.PaymentTrxMapper">
+
+    <!-- 결제 등록 -->
+    <insert id="insertPayment" parameterType="Payment" useGeneratedKeys="true" keyProperty="id">
+        /* PaymentTrxMapper.insertPayment */
+        INSERT INTO payments (
+            order_id,
+            member_id,
+            pg_type,
+            payment_method,
+            payment_amount,
+            point_amount,
+            total_amount,
+            status,
+            pg_transaction_id,
+            prepared_at,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{orderId},
+            #{memberId},
+            #{pgType},
+            #{paymentMethod},
+            #{paymentAmount},
+            #{pointAmount},
+            #{totalAmount},
+            #{status},
+            #{pgTransactionId},
+            #{preparedAt},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <!-- 결제 정보 수정 -->
+    <update id="updatePayment" parameterType="Payment">
+        /* PaymentTrxMapper.updatePayment */
+        UPDATE payments
+        SET
+            pg_type = #{pgType},
+            payment_method = #{paymentMethod},
+            payment_amount = #{paymentAmount},
+            point_amount = #{pointAmount},
+            total_amount = #{totalAmount},
+            status = #{status},
+            pg_transaction_id = #{pgTransactionId},
+            pg_approval_number = #{pgApprovalNumber},
+            error_code = #{errorCode},
+            error_message = #{errorMessage},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 결제 상태 수정 -->
+    <update id="updatePaymentStatus">
+        /* PaymentTrxMapper.updatePaymentStatus */
+        UPDATE payments
+        SET
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{paymentId}
+    </update>
+
+    <!-- 결제 승인 정보 수정 -->
+    <update id="updatePaymentApproval">
+        /* PaymentTrxMapper.updatePaymentApproval */
+        UPDATE payments
+        SET
+            pg_transaction_id = #{pgTransactionId},
+            pg_approval_number = #{pgApprovalNumber},
+            status = #{status},
+            approved_at = NOW(),
+            updated_at = NOW()
+        WHERE id = #{paymentId}
+    </update>
+
+    <!-- 결제 취소 정보 수정 -->
+    <update id="updatePaymentCancel">
+        /* PaymentTrxMapper.updatePaymentCancel */
+        UPDATE payments
+        SET
+            status = #{status},
+            cancelled_at = NOW(),
+            updated_at = NOW()
+        WHERE id = #{paymentId}
+    </update>
+
+    <!-- 결제 오류 정보 수정 -->
+    <update id="updatePaymentError">
+        /* PaymentTrxMapper.updatePaymentError */
+        UPDATE payments
+        SET
+            error_code = #{errorCode},
+            error_message = #{errorMessage},
+            status = #{status},
+            updated_at = NOW()
+        WHERE id = #{paymentId}
+    </update>
+
+</mapper>

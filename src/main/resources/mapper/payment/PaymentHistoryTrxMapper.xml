@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vibepay.repository.payment.PaymentHistoryTrxMapper">
+
+    <!-- 결제 이력 등록 -->
+    <insert id="insertPaymentHistory" parameterType="PaymentHistory" useGeneratedKeys="true" keyProperty="id">
+        /* PaymentHistoryTrxMapper.insertPaymentHistory */
+        INSERT INTO payment_history (
+            payment_id,
+            action,
+            status,
+            amount,
+            pg_response,
+            error_code,
+            error_message,
+            created_at
+        ) VALUES (
+            #{paymentId},
+            #{action},
+            #{status},
+            #{amount},
+            #{pgResponse},
+            #{errorCode},
+            #{errorMessage},
+            NOW()
+        )
+    </insert>
+
+</mapper>

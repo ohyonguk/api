@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vibepay.repository.point.PointMapper">
+
+    <!-- 현재 잔액 조회 (SELECT FOR UPDATE - 동시성 제어용) -->
+    <select id="findCurrentBalanceForUpdate" parameterType="long" resultType="java.math.BigDecimal">
+        /* PointMapper.findCurrentBalanceForUpdate */
+        SELECT balance
+        FROM points
+        WHERE member_id = #{memberId}
+        ORDER BY created_at DESC
+        LIMIT 1
+        FOR UPDATE
+    </select>
+
+    <!-- 현재 잔액 조회 (조회용) -->
+    <select id="findCurrentBalance" parameterType="long" resultType="java.math.BigDecimal">
+        /* PointMapper.findCurrentBalance */
+        SELECT COALESCE(
+            (SELECT balance
+             FROM points
+             WHERE member_id = #{memberId}
+             ORDER BY created_at DESC
+             LIMIT 1),
+            0
+        ) as balance
+    </select>
+
+    <!-- 거래 내역 조회 (페이징) -->
+    <select id="findTransactionsByMemberId" resultType="PointTransactionResponse">
+        /* PointMapper.findTransactionsByMemberId */
+        SELECT
+            id,
+            type,
+            amount,
+            balance,
+            description,
+            created_at
+        FROM points
+        WHERE member_id = #{memberId}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 거래 내역 총 개수 -->
+    <select id="countTransactionsByMemberId" parameterType="long" resultType="int">
+        /* PointMapper.countTransactionsByMemberId */
+        SELECT COUNT(*)
+        FROM points
+        WHERE member_id = #{memberId}
+    </select>
+
+    <!-- 총 적립 금액 (CHARGE, REFUND 타입 합계) -->
+    <select id="getTotalEarned" parameterType="long" resultType="java.math.BigDecimal">
+        /* PointMapper.getTotalEarned */
+        SELECT COALESCE(SUM(amount), 0)
+        FROM points
+        WHERE member_id = #{memberId}
+          AND type IN ('CHARGE', 'REFUND')
+    </select>
+
+    <!-- 총 사용 금액 (USE 타입 합계, 절댓값) -->
+    <select id="getTotalUsed" parameterType="long" resultType="java.math.BigDecimal">
+        /* PointMapper.getTotalUsed */
+        SELECT COALESCE(ABS(SUM(amount)), 0)
+        FROM points
+        WHERE member_id = #{memberId}
+          AND type = 'USE'
+    </select>
+
+</mapper>

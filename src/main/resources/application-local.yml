@@ -1,0 +1,63 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: password1!
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+
+# JWT 설정
+jwt:
+  secret: vibepay-local-secret-key-for-jwt-token-generation-12345
+  expiration: 86400000  # 24시간 (밀리초)
+
+# CORS 허용 도메인
+cors:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:3001
+    - https://iniweb.inicis.com
+    - https://web.nicepay.co.kr
+
+# PG사 설정
+pg:
+  inicis:
+    api-url: https://stgstdpay.inicis.com
+    merchant-id: ${INICIS_MID:INIpayTest}
+    api-key: ${INICIS_API_KEY:test-api-key}
+    secret-key: ${INICIS_SECRET_KEY:test-secret-key}
+    allowed-ips:
+      - 211.33.136.39
+      - 211.33.136.40
+    timeout:
+      connect: 5000
+      read: 10000
+
+  nicepay:
+    api-url: https://sandbox-api.nicepay.co.kr
+    client-id: ${NICEPAY_CLIENT_ID:nicepay-test}
+    secret-key: ${NICEPAY_SECRET_KEY:test-secret-key}
+    allowed-ips:
+      - 121.254.138.10
+      - 121.254.138.11
+    timeout:
+      connect: 5000
+      read: 10000
+
+# 로그 파일 설정
+logging:
+  file:
+    name: logs/vibe-pay-local.log
+  level:
+    com.vibepay: DEBUG
+    org.springframework.security: DEBUG

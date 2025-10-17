@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.vibepay.repository.log.InterfaceLogMapper">
+
+    <!-- 인터페이스 로그 저장 -->
+    <insert id="insert" parameterType="InterfaceLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO interface_logs (
+            interface_type,
+            pg_type,
+            request_url,
+            request_method,
+            request_headers,
+            request_body,
+            response_status,
+            response_headers,
+            response_body,
+            elapsed_time,
+            error_message,
+            created_at
+        ) VALUES (
+            #{interfaceType},
+            #{pgType},
+            #{requestUrl},
+            #{requestMethod},
+            #{requestHeaders},
+            #{requestBody},
+            #{responseStatus},
+            #{responseHeaders},
+            #{responseBody},
+            #{elapsedTime},
+            #{errorMessage},
+            NOW()
+        )
+    </insert>
+
+    <!-- 인터페이스 로그 조회 -->
+    <select id="selectById" parameterType="long" resultType="InterfaceLog">
+        SELECT
+            id,
+            interface_type,
+            pg_type,
+            request_url,
+            request_method,
+            request_headers,
+            request_body,
+            response_status,
+            response_headers,
+            response_body,
+            elapsed_time,
+            error_message,
+            created_at
+        FROM interface_logs
+        WHERE id = #{id}
+    </select>
+
+</mapper>
